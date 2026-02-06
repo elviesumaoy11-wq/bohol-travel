@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>A&E Bohol Travel & Tours | Experience Bohol Like Never Before</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- React and ReactDOM CDNs -->
+    <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <!-- Babel for JSX transformation in-browser -->
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;900&display=swap');
+        body { font-family: 'Inter', sans-serif; scroll-behavior: smooth; }
+        .custom-scrollbar::-webkit-scrollbar { width: 6px; }
+        .custom-scrollbar::-webkit-scrollbar-track { background: #f1f1f1; }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: #14b8a6; border-radius: 10px; }
+    </style>
+</head>
+<body class="bg-slate-50">
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect } = React;
+        
+        // Improved Lucide Icon Component
+        const Icon = ({ name, size = 24, className = "" }) => {
+            useEffect(() => {
+                if (window.lucide) {
+                    window.lucide.createIcons();
+                }
+            }, [name]);
+
+            const iconName = name.toLowerCase().replace(/([a-z0-9])([A-Z])/g, '$1-$2');
+            
+            return (
+                <i 
+                    data-lucide={iconName} 
+                    className={className} 
+                    style={{ width: size, height: size, display: 'inline-block' }}
+                ></i>
+            );
+        };
+
+        const App = () => {
+            const [isMenuOpen, setIsMenuOpen] = useState(false);
+            const [selectedTour, setSelectedTour] = useState(null);
+            const [selectedVehicle, setSelectedVehicle] = useState(null);
+            const [showBookingSuccess, setShowBookingSuccess] = useState(false);
+
+            const tours = [
+                {
+                    id: 1,
+                    title: "Bohol Countryside Tour",
+                    image: "https://images.unsplash.com/photo-1518391846015-55a9cc003b25?auto=format&fit=crop&q=80&w=1200",
+                    description: "Visit the world-famous Chocolate Hills, meet the cute Tarsiers, and enjoy a buffet lunch while cruising the Loboc River.",
+                    startPrice: "₱ 2,500.00",
+                    vehicles: [
+                        { type: "Joiner Rate (All-In)", price: "₱ 2,699.00" },
+                        { type: "Private Sedan (1-3 pax)", price: "₱ 2,500.00" },
+                        { type: "Private MPV (4-6 pax)", price: "₱ 2,800.00" },
+                        { type: "Private Van (7-14 pax)", price: "₱ 3,500.00" }
+                    ]
+                },
+                {
+                    id: 2,
+                    title: "Panglao Island Tour",
+                    image: "https://images.unsplash.com/photo-1559128010-7c1ad6e1b6a5?auto=format&fit=crop&q=80&w=1200",
+                    description: "Explore the gems of Panglao including the majestic Hinagdanan Cave, historic churches, and the organic Bohol Bee Farm.",
+                    startPrice: "₱ 1,800.00",
+                    vehicles: [
+                        { type: "Sedan (1-3 pax)", price: "₱ 1,800.00" },
+                        { type: "MPV / Innova (4-6 pax)", price: "₱ 2,000.00" },
+                        { type: "Van (7-14 pax)", price: "₱ 2,200.00" }
+                    ]
+                },
+                {
+                    id: 3,
+                    title: "Panglao Island Hopping",
+                    image: "https://images.unsplash.com/photo-1544123234-972161966952?auto=format&fit=crop&q=80&w=1200",
+                    description: "Chase dolphins at sunrise, snorkel in the marine sanctuary of Balicasag, and relax on the pristine Virgin Island sandbar.",
+                    startPrice: "₱ 1,100.00",
+                    vehicles: [
+                        { type: "Joiner Rate (Per Pax)", price: "₱ 1,100.00" },
+                        { type: "Private Boat (1-3 pax)", price: "₱ 2,500.00" }
+                    ]
+                },
+                {
+                    id: 4,
+                    title: "Danao Adventure Park",
+                    image: "https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&q=80&w=1200",
+                    description: "Get your adrenaline pumping with extreme eco-adventure activities. Famous for 'The Plunge' and scenic ziplines.",
+                    startPrice: "₱ 3,500.00",
+                    vehicles: [
+                        { type: "Sedan (1-3 pax)", price: "₱ 3,500.00" },
+                        { type: "Van (7-14 pax)", price: "₱ 4,500.00" }
+                    ]
+                },
+                {
+                    id: 5,
+                    title: "Alicia Panoramic Park",
+                    image: "https://images.unsplash.com/photo-1501785888041-af3ef285b470?auto=format&fit=crop&q=80&w=1200",
+                    description: "Experience the breathtaking ridges of Binabaje Hills. A perfect adventure for hikers and photographers.",
+                    startPrice: "₱ 4,000.00",
+                    vehicles: [
+                        { type: "Sedan (1-3 pax)", price: "₱ 4,000.00" },
+                        { type: "Van (7-14 pax)", price: "₱ 5,000.00" }
+                    ]
+                }
+            ];
+
+            const handleBookClick = (tour) => {
+                setSelectedTour(tour);
+                setSelectedVehicle(tour.vehicles[0]);
+            };
+
+            const confirmBooking = () => {
+                const recipient = "elviesumaoy11@gmail.com";
+                const subject = encodeURIComponent(`Booking Inquiry: ${selectedTour.title}`);
+                const body = encodeURIComponent(
+                    `Hello A&E Bohol Travel,\n\nI would like to book the following tour:\n\n` +
+                    `Tour: ${selectedTour.title}\n` +
+                    `Package/Vehicle: ${selectedVehicle.type}\n` +
+                    `Price: ${selectedVehicle.price}\n\n` +
+                    `Please let me know the next steps for confirmation.\n\nThank you!`
+                );
+                
+                // Open default mail client
+                window.location.href = `mailto:${recipient}?subject=${subject}&body=${body}`;
+                
+                setShowBookingSuccess(true);
+                setTimeout(() => {
+                    setSelectedTour(null);
+                    setShowBookingSuccess(false);
+                }, 3000);
+            };
+
+            // Image Component with Error Handling
+            const SafeImage = ({ src, alt, className }) => {
+                const [imgSrc, setImgSrc] = useState(src);
+                const handleError = () => {
+                    setImgSrc("https://images.unsplash.com/photo-1510414842594-a61c69b5ae57?auto=format&fit=crop&q=80&w=1200");
+                };
+                return <img src={imgSrc} alt={alt} className={className} onError={handleError} />;
+            };
+
+            return (
+                <div className="min-h-screen flex flex-col overflow-x-hidden">
+                    {/* Navigation */}
+                    <nav className="bg-white/95 backdrop-blur-md sticky top-0 z-40 border-b border-gray-100 shadow-sm">
+                        <div className="max-w-7xl mx-auto px-4 h-20 flex justify-between items-center">
+                            <div className="flex items-center gap-3">
+                                <div className="w-12 h-12 rounded-full border border-gray-100 shadow-sm overflow-hidden bg-white p-0.5">
+                                    <SafeImage src="https://lh3.googleusercontent.com/pw/AP1GczO2f3lR1t1V3I-zJ1e_vE-B_f_n1GvO_WqF_zE_YrTNFWFvL_fVzRpGSWfFNVSfFzRpGSWfF=w300-h300-no" alt="Logo" className="w-full h-full object-contain" />
+                                </div>
+                                <div className="flex flex-col">
+                                    <span className="font-bold text-lg text-slate-900 leading-none">A&E Bohol Travel</span>
+                                    <span className="text-[9px] text-teal-600 font-black uppercase tracking-widest mt-1">Travel & Tours</span>
+                                </div>
+                            </div>
+                            <div className="hidden lg:flex items-center gap-8">
+                                <a href="#home" className="text-sm font-bold text-gray-600 hover:text-teal-600 transition-colors">Home</a>
+                                <a href="#tours" className="text-sm font-bold text-gray-600 hover:text-teal-600 transition-colors">Tours</a>
+                                <a href="#contact" className="px-6 py-2.5 bg-slate-900 text-white rounded-full text-sm font-bold hover:bg-slate-800 transition-all">Book Now</a>
+                            </div>
+                            <button onClick={() => setIsMenuOpen(!isMenuOpen)} className="lg:hidden p-2 text-gray-600">
+                                <Icon name={isMenuOpen ? "X" : "Menu"} />
+                            </button>
+                        </div>
+                        {isMenuOpen && (
+                            <div className="lg:hidden absolute top-20 left-0 w-full bg-white border-b border-gray-100 p-4 space-y-4 shadow-lg">
+                                <a href="#home" onClick={() => setIsMenuOpen(false)} className="block text-sm font-bold text-gray-600">Home</a>
+                                <a href="#tours" onClick={() => setIsMenuOpen(false)} className="block text-sm font-bold text-gray-600">Tours</a>
+                                <a href="#contact" onClick={() => setIsMenuOpen(false)} className="block text-sm font-bold text-teal-600">Contact Us</a>
+                            </div>
+                        )}
+                    </nav>
+
+                    {/* Hero */}
+                    <section id="home" className="relative h-[650px] flex items-center justify-center bg-slate-900 overflow-hidden">
+                        <SafeImage src="https://images.unsplash.com/photo-1510414842594-a61c69b5ae57?auto=format&fit=crop&q=80&w=1920" className="absolute inset-0 w-full h-full object-cover opacity-60" alt="Hero" />
+                        <div className="absolute inset-0 bg-gradient-to-t from-slate-950 via-transparent to-transparent"></div>
+                        <div className="relative z-10 text-center px-4 max-w-4xl">
+                            <h1 className="text-5xl md:text-7xl font-black text-white mb-6 leading-none tracking-tighter">
+                                DISCOVER THE MAGIC OF <span className="text-teal-400">BOHOL</span>
+                            </h1>
+                            <p className="text-lg text-gray-200 mb-10 max-w-xl mx-auto font-medium">Expert guided tours to Chocolate Hills, Tarsiers, and hidden islands.</p>
+                            <div className="flex flex-col sm:flex-row gap-4 justify-center">
+                                <a href="#tours" className="px-10 py-4 bg-teal-500 text-slate-950 rounded-full font-black uppercase tracking-tight shadow-xl hover:bg-teal-400 transition-all">View Packages</a>
+                                <a href="#contact" className="px-10 py-4 bg-white/10 backdrop-blur-md border border-white/20 text-white rounded-full font-black uppercase tracking-tight hover:bg-white/20 transition-all">Contact Us</a>
+                            </div>
+                        </div>
+                    </section>
+
+                    {/* Tours */}
+                    <section id="tours" className="py-24 max-w-7xl mx-auto px-4">
+                        <div className="mb-16">
+                            <h2 className="text-4xl font-black text-slate-900 mb-2 tracking-tighter">OUR EXCLUSIVE TOURS</h2>
+                            <div className="h-1.5 w-24 bg-teal-500 rounded-full"></div>
+                        </div>
+                        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+                            {tours.map(tour => (
+                                <div key={tour.id} className="bg-white rounded-[2rem] overflow-hidden border border-gray-100 shadow-sm hover:shadow-xl transition-all flex flex-col group">
+                                    <div className="relative h-64 overflow-hidden">
+                                        <SafeImage src={tour.image} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" alt={tour.title} />
+                                        <div className="absolute top-4 left-4 bg-teal-500 text-slate-950 text-[10px] font-black px-3 py-1.5 rounded-full uppercase">Top Rated</div>
+                                    </div>
+                                    <div className="p-8 flex flex-col flex-grow">
+                                        <h3 className="text-2xl font-black text-slate-900 mb-3 tracking-tight">{tour.title}</h3>
+                                        <p className="text-gray-500 text-sm mb-6 leading-relaxed flex-grow">{tour.description}</p>
+                                        <div className="flex items-center justify-between pt-6 border-t border-gray-50">
+                                            <div>
+                                                <span className="text-[10px] text-gray-400 uppercase font-black block">From</span>
+                                                <span className="text-xl font-black text-teal-600">{tour.startPrice}</span>
+                                            </div>
+                                            <button onClick={() => handleBookClick(tour)} className="w-12 h-12 rounded-2xl bg-slate-900 text-white flex items-center justify-center hover:bg-teal-600 transition-colors">
+                                                <Icon name="ChevronRight" />
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            ))}
+                        </div>
+                    </section>
+
+                    {/* Contact */}
+                    <section id="contact" className="bg-slate-900 py-24 px-4 text-white overflow-hidden relative">
+                        <div className="max-w-7xl mx-auto grid lg:grid-cols-2 gap-16 items-center relative z-10">
+                            <div>
+                                <h2 className="text-5xl font-black mb-6 tracking-tighter">START YOUR <span className="text-teal-400">JOURNEY</span></h2>
+                                <p className="text-slate-400 text-lg mb-10 max-w-md">Our local experts are ready to help you plan the perfect Bohol vacation.</p>
+                                <div className="space-y-6">
+                                    <div className="flex items-center gap-5">
+                                        <div className="w-14 h-14 bg-white/5 rounded-2xl flex items-center justify-center border border-white/10 text-teal-400"><Icon name="Facebook" size={24} /></div>
+                                        <div><p className="text-[10px] font-black text-slate-500 uppercase">Facebook Messenger</p><p className="text-lg font-bold">A&E Bohol Travel</p></div>
+                                    </div>
+                                    <div className="flex items-center gap-5">
+                                        <div className="w-14 h-14 bg-white/5 rounded-2xl flex items-center justify-center border border-white/10 text-green-400"><Icon name="Phone" size={24} /></div>
+                                        <div><p className="text-[10px] font-black text-slate-500 uppercase">WhatsApp / SMS</p><p className="text-lg font-bold">0991 334 8210</p></div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div className="bg-white p-8 md:p-10 rounded-[2.5rem] text-slate-900 shadow-2xl">
+                                <h3 className="text-2xl font-black mb-6">Quick Inquiry</h3>
+                                <div className="space-y-4">
+                                    <input type="text" placeholder="Full Name" className="w-full p-4 rounded-2xl bg-slate-50 border-none outline-none focus:ring-2 ring-teal-500 font-bold" />
+                                    <input type="tel" placeholder="Phone Number" className="w-full p-4 rounded-2xl bg-slate-50 border-none outline-none focus:ring-2 ring-teal-500 font-bold" />
+                                    <textarea placeholder="Tour details..." rows="3" className="w-full p-4 rounded-2xl bg-slate-50 border-none outline-none focus:ring-2 ring-teal-500 font-bold"></textarea>
+                                    <button className="w-full py-4 bg-teal-500 text-slate-950 font-black rounded-2xl uppercase tracking-widest text-xs hover:bg-teal-400 transition-all shadow-lg">Send Inquiry</button>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+
+                    {/* Modal */}
+                    {selectedTour && (
+                        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-md">
+                            <div className="bg-white rounded-[2rem] w-full max-w-md overflow-hidden relative shadow-2xl">
+                                <div className="p-6 bg-slate-900 text-white flex justify-between items-center">
+                                    <h4 className="font-black text-lg">{selectedTour.title}</h4>
+                                    <button onClick={() => setSelectedTour(null)} className="p-2 hover:bg-white/10 rounded-xl"><Icon name="X" /></button>
+                                </div>
+                                <div className="p-8">
+                                    {showBookingSuccess ? (
+                                        <div className="text-center py-8">
+                                            <div className="w-20 h-20 bg-teal-100 text-teal-600 rounded-full flex items-center justify-center mx-auto mb-4">
+                                                <Icon name="Check" size={40} />
+                                            </div>
+                                            <h5 className="text-2xl font-black mb-2">Email Drafted!</h5>
+                                            <p className="text-gray-500">Opening your email app to send the details to Elvie Sumaoy.</p>
+                                        </div>
+                                    ) : (
+                                        <>
+                                            <div className="bg-slate-50 p-5 rounded-2xl mb-6">
+                                                <label className="text-[10px] font-black uppercase text-slate-400 mb-2 block">Choose Vehicle</label>
+                                                <select 
+                                                    className="w-full p-3 rounded-xl bg-white border border-gray-100 font-bold text-sm" 
+                                                    onChange={(e) => setSelectedVehicle(selectedTour.vehicles.find(v => v.type === e.target.value))}
+                                                >
+                                                    {selectedTour.vehicles.map((v, i) => <option key={i} value={v.type}>{v.type} - {v.price}</option>)}
+                                                </select>
+                                            </div>
+                                            <div className="mb-6 p-4 bg-teal-50 rounded-xl border border-teal-100">
+                                                <p className="text-[11px] text-teal-800 font-medium">
+                                                    Booking request will be sent to: <span className="font-bold">elviesumaoy11@gmail.com</span>
+                                                </p>
+                                            </div>
+                                            <button 
+                                                onClick={confirmBooking} 
+                                                className="w-full py-4 bg-slate-900 text-white font-black rounded-2xl uppercase tracking-widest text-xs"
+                                            >
+                                                Confirm & Send Email
+                                            </button>
+                                        </>
+                                    )}
+                                </div>
+                            </div>
+                        </div>
+                    )}
+
+                    <footer className="bg-slate-950 py-16 px-4 text-slate-500 text-center border-t border-white/5">
+                        <p className="text-[10px] uppercase font-black tracking-widest">&copy; 2024 A&E Bohol Travel & Tours. All rights reserved.</p>
+                    </footer>
+                </div>
+            );
+        };
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>
